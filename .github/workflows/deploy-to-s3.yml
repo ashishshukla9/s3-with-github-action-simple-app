@@ -1,31 +1,37 @@
-name: Deploy app on s3 bucket
-on: push
+
+name: Deploy Next.js app on S3
+
+on:
+  push:
+    branches:
+      - main
+
 jobs:
-    deploy:
-      runs-on: ubuntu-latest
-      steps:
-       - name: checkout code
-         uses: actions/checkout@v4
+  deploy:
+    runs-on: ubuntu-latest
 
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-       - name: setup node
-         uses: actions/setup-node@v4
-         with: 
-               node-version:20
-               cache:npm
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
 
-       - name: install packages
-         run: npm install
+      - name: Install packages
+        run: npm ci
 
-       - name: make build
-         run: npm run build
+      - name: Build Next.js app
+        run: npm run build
 
-       - name: "configure aws credentials"
-         uses: aws-actions/configure-aws-credentials@v6
-         with: 
-           aws-region: ${{ secrets.AWS_REGION}}
-           aws-access-key-id: ${{ secrets.ACCESS_KEY}}
-           aws-secret-access-key: ${{ secrets.SECRET_KEY}}
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-region: ${{ secrets.AWS_REGION }}
+          aws-access-key-id: ${{ secrets.ACCESS_KEY }}
+          aws-secret-access-key: ${{ secrets.SECRET_KEY }}
 
-       - name: "Upload files on s3"
-         run: aws s3 sync ./dist s3://${{ secrets.S3_BUCKET_NAME }} --delete
+      - name: Upload files to S3
+        run: aws s3 sync ./out s3://${{ secrets.S3_BUCKET_NAME }} --delete
